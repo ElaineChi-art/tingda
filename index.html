@@ -22,7 +22,7 @@ img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#loc
 <div id="lock"><h2>輸入密碼</h2><input id="pw" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
 <div id="app" class="hide"><header><button data-t="qa" class="on">聽問題</button><button data-t="sc">我的講稿</button><button data-t="ask">我要問的</button></header>
 <main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><textarea id="in" rows="2" enterkeyhint="done" class="hide" placeholder="按鍵盤上的麥克風，讓它聽"></textarea><div id="msg"></div><div id="out"></div>
-<div id="all"></div><button class="mini" id="dg">第 5 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
+<div id="all"></div><button class="mini" id="dg">第 6 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
 <div id="bar"><button id="go">開始聽</button><button id="kb">沒反應？改用鍵盤麥克風</button></div></div>
 <script src="match.js"></script><script src="sr.js"></script><script>
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -46,7 +46,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('dg').onclick=()=>$('dl').textContent=Li?Li.log.join('\n')||'還沒有紀錄':'不支援';
 let last=[],nt=0;
 function show(i,unsure){const b=i<0?{...D.FB[M.topic($('in').value||base+cur,P)],t:''}:D.B[i];if(unsure){$('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題……」</div><div class="h">先照這段講</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>如果下面有更像的，點一下換答案</small>'+last.slice(0,4).map(x=>'<button class="c" style="border-color:#c8590a" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+'</div>';return}
- $('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題'+(b.t&&!unsure?'，您想問的是，'+E(b.t)+'，對嗎？」':'……」')+'</div>'+(unsure?'<div class="warn">這題我不太確定，先看下面有沒有更像的。</div>':'')+'<div class="h">'+E(b.h)+'</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>不是這題？點下面</small>'+last.filter(x=>x.i!==i).map(x=>'<button class="c" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+(i>=0?'<button class="c" data-i="-1">都不是：用萬用答法</button>':'')+'</div>'}
+ $('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題'+(b.t&&!unsure?'，您想問的是，'+E(b.t)+'，對嗎？」':'……」')+'</div>'+(unsure?'<div class="warn">這題我不太確定，先看下面有沒有更像的。</div>':'')+'<div class="h">'+E(b.h)+'</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'<p style="color:#0b6b5d;font-weight:600">他有給建議，最後加這句：「謝謝同學的建議，我會放進期末報告一起修正。」</p></div><div class="alt"><small>他還問了別的，或不是這題？點下面</small>'+last.filter(x=>x.i!==i).map(x=>'<button class="c" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+(i>=0?'<button class="c" data-i="-1">都不是：用萬用答法</button>':'')+'</div>'}
 function answer(q){last=M.match(q,P,5);if(!last.length){$('out').innerHTML='<div class="warn">沒有聽到問題。可以再按一次，或在下面打幾個字。</div>';return}const un=last[0].s<D.TH||last[0].s-last[1].s<D.MG;show(un?-1:last[0].i,un)}
 function msg(m){$('msg').innerHTML=m?'<div class="warn">'+m+'</div>':''}
 const Li=Listener(t=>{base='';cur=t;$('hear').textContent=t||'正在聽…';if(t)msg('');$('hear').scrollTop=1e5;
