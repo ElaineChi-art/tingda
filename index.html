@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>聽答</title><link rel="manifest" href="m.json"><link rel="apple-touch-icon" href="i.png"><meta name="theme-color" content="#f4f2ec">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
-body{font-family:-apple-system,"PingFang TC",sans-serif;background:#f4f2ec;color:#1c1b19;padding-bottom:calc(150px + env(safe-area-inset-bottom));font-size:19px;line-height:1.6}
+body{font-family:-apple-system,"PingFang TC",sans-serif;background:#f4f2ec;color:#1c1b19;padding-bottom:calc(210px + env(safe-area-inset-bottom));font-size:19px;line-height:1.6}
 header{position:sticky;top:0;background:#f4f2ec;z-index:3;display:flex;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 header button{flex:1;border:0;border-radius:10px;min-height:44px;font:600 16px inherit;font-family:inherit;background:#e5e1d6;color:#4a473f}header button.on{background:#1c1b19;color:#fff}
 main{padding:4px 14px}.hide{display:none!important}
@@ -12,7 +12,7 @@ main{padding:4px 14px}.hide{display:none!important}
 .alt{margin-top:18px}.alt small,.sec{display:block;font-size:15px;color:#6b675d;margin:16px 0 6px;font-weight:600}
 .c{display:block;width:100%;text-align:left;border:1px solid #d5d0c3;background:#fff;border-radius:12px;padding:11px 14px;margin-bottom:8px;font:500 18px/1.4 inherit;font-family:inherit;color:#1c1b19;min-height:48px}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#f4f2ecf2;padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:4}
-#go{width:100%;border:0;border-radius:18px;min-height:74px;font:700 27px inherit;font-family:inherit;background:#0b6b5d;color:#fff}#go.rec{background:#c41e1e}
+#go{width:100%;border:0;border-radius:18px;min-height:74px;font:700 27px inherit;font-family:inherit;background:#0b6b5d;color:#fff}#kb{width:100%;border:2px solid #0b6b5d;background:#fff;color:#0b6b5d;border-radius:14px;min-height:50px;margin-top:8px;font:600 18px inherit;font-family:inherit}#go.rec{background:#c41e1e}
 #in{width:100%;font:18px inherit;font-family:inherit;padding:10px 14px;border:1px solid #cfcabc;border-radius:12px;background:#fff;margin:8px 0}
 .warn{background:#fff3d6;border-radius:12px;padding:10px 14px;font-size:17px;margin:10px 0}
 .s{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px;border-left:6px solid var(--c,#333)}.s small{color:var(--c,#333);font-weight:600;font-size:15px}.s p{font-size:22px;line-height:1.6}
@@ -21,9 +21,9 @@ img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#loc
 </style></head><body>
 <div id="lock"><h2>輸入密碼</h2><input id="pw" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
 <div id="app" class="hide"><header><button data-t="qa" class="on">聽問題</button><button data-t="sc">我的講稿</button><button data-t="ask">我要問的</button></header>
-<main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><div id="msg"></div><div id="out"></div>
-<input id="in" placeholder="備用：點這裡，按鍵盤的麥克風講" enterkeyhint="search"><div id="all"></div><button class="mini" id="dg">聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
-<div id="bar"><button id="go">開始聽</button></div></div>
+<main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><textarea id="in" rows="2" enterkeyhint="done" class="hide" placeholder="按鍵盤上的麥克風，讓它聽"></textarea><div id="msg"></div><div id="out"></div>
+<div id="all"></div><button class="mini" id="dg">第 4 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
+<div id="bar"><button id="go">開始聽</button><button id="kb">沒反應？改用鍵盤麥克風</button></div></div>
 <script src="match.js"></script><script src="sr.js"></script><script>
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let D,P,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
@@ -44,20 +44,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.t){document.querySelectorAll('header button').forEach(x=>x.classList.toggle('on',x===b));['qa','sc','ask'].forEach(s=>$(s).classList.toggle('hide',s!==b.dataset.t));$('bar').classList.toggle('hide',b.dataset.t!=='qa');scrollTo(0,0)}
  if(b.dataset.i!==undefined){locked=true;show(+b.dataset.i);scrollTo(0,0)}});
 $('dg').onclick=()=>$('dl').textContent=Li?Li.log.join('\n')||'還沒有紀錄':'不支援';
-let last=[];
+let last=[],nt=0;
 function show(i,unsure){const b=i<0?{...D.FB[M.topic($('in').value||base+cur,P)],t:''}:D.B[i];if(unsure){$('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題……」</div><div class="h">先照這段講</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>如果下面有更像的，點一下換答案</small>'+last.slice(0,4).map(x=>'<button class="c" style="border-color:#c8590a" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+'</div>';return}
  $('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題'+(b.t&&!unsure?'，您想問的是，'+E(b.t)+'，對嗎？」':'……」')+'</div>'+(unsure?'<div class="warn">這題我不太確定，先看下面有沒有更像的。</div>':'')+'<div class="h">'+E(b.h)+'</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>不是這題？點下面</small>'+last.filter(x=>x.i!==i).map(x=>'<button class="c" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+(i>=0?'<button class="c" data-i="-1">都不是：用萬用答法</button>':'')+'</div>'}
 function answer(q){last=M.match(q,P,5);if(!last.length){$('out').innerHTML='<div class="warn">沒有聽到問題。可以再按一次，或在下面打幾個字。</div>';return}const un=last[0].s<D.TH||last[0].s-last[1].s<D.MG;show(un?-1:last[0].i,un)}
 function msg(m){$('msg').innerHTML=m?'<div class="warn">'+m+'</div>':''}
-const Li=Listener(t=>{base='';cur=t;$('hear').textContent=t||'正在聽…';$('hear').scrollTop=1e5;
+const Li=Listener(t=>{base='';cur=t;$('hear').textContent=t||'正在聽…';if(t)msg('');$('hear').scrollTop=1e5;
   if(!on&&!locked&&Date.now()<late){const n=M.match(t,P,5);if(n.length&&(!last.length||n[0].i!==last[0].i))answer(t);save()}},
- e=>{if(e==='not-allowed'||e==='service-not-allowed'){if(!cur){on=false;ui()}msg('麥克風或聽寫沒有開。請到 設定 → 一般 → 鍵盤 → 打開「啟用聽寫」，再回來允許麥克風。現在可以先點下面的框，用鍵盤上的麥克風講。')}else if(e==='network')msg('網路不穩，聽寫可能中斷。可以點下面的框，用鍵盤上的麥克風。')});
+ e=>{if(e==='not-allowed'||e==='service-not-allowed'){if(!cur){on=false;ui()}msg('麥克風或聽寫沒有開。請到 設定 → 一般 → 鍵盤 → 打開「啟用聽寫」，再回來允許麥克風。現在可以先按最下面的「改用鍵盤麥克風」。')}else if(e==='network')msg('網路不穩，聽寫可能中斷。請按最下面的「改用鍵盤麥克風」。')});
 function save(){const l=JSON.parse(localStorage.getItem('log')||'[]');const q=(base+cur).trim();if(!q)return;if(l.length&&late>Date.now()&&save.n===l.length)l.pop();l.push(q);save.n=l.length;localStorage.setItem('log',JSON.stringify(l.slice(-20)))}
 function ui(){$('go').textContent=on?'結束，給我答案':'開始聽';$('go').classList.toggle('rec',on)}
-$('go').onclick=async()=>{if(!on){msg('');if(!Li){msg('這個瀏覽器不能聽寫，請用 Safari 開。');return}on=true;locked=false;base=cur='';last=[];save.n=-1;late=0;$('out').innerHTML='';$('in').value='';$('hear').textContent='正在聽…';ui();scrollTo(0,0);Li.start();
+$('go').onclick=async()=>{if(!on){msg('');$('hear').classList.remove('hide');$('in').classList.add('hide');clearTimeout(nt);nt=setTimeout(()=>{if(on&&!cur)msg('還沒聽到聲音。請按最下面「改用鍵盤麥克風」。')},7000);if(!Li){msg('這個瀏覽器不能聽寫，請用 Safari 開。');return}on=true;locked=false;base=cur='';last=[];save.n=-1;late=0;$('out').innerHTML='';$('in').value='';$('hear').textContent='正在聽…';ui();scrollTo(0,0);Li.start();
   try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
  else{on=false;late=Date.now()+900;ui();cur=Li.stop()||cur;answer(cur);save();scrollTo(0,0)}};
-$('in').oninput=()=>{const v=$('in').value;if(v.trim().length>1){locked=true;answer(v)}};
+let kt=0;$('in').oninput=()=>{const v=$('in').value;locked=true;clearTimeout(kt);kt=setTimeout(()=>{if(v.trim().length>1)answer(v)},250)};
+function kdone(){const v=$('in').value.trim();if(v){base='';cur=v;save.n=-1;late=0;save();answer(v);scrollTo(0,0)}}
+$('in').onblur=kdone;$('in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('in').blur()}};
+$('kb').onclick=()=>{if(on){on=false;Li&&Li.stop();ui()}msg('');$('hear').classList.add('hide');$('in').classList.remove('hide');$('in').value='';$('out').innerHTML='<div class="warn">1. 按鍵盤右下角的麥克風<br>2. 讓同學講<br>3. 按鍵盤的「完成」，答案就在這裡</div>';scrollTo(0,0);$('in').focus()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wl)navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
