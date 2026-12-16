@@ -13,9 +13,9 @@ function build(B,PY){const P={PY,B,df:new Map(),ki:new Map()};
  P.d.forEach(s=>s.forEach(g=>P.df.set(g,(P.df.get(g)||0)+1)));
  P.k=B.map(x=>x.k.map(k=>syl(k,PY).join(' ')));
  P.k.forEach(l=>new Set(l).forEach(k=>P.ki.set(k,(P.ki.get(k)||0)+1)));return P}
-const CUE={E1:['E1','履歷','訓練資料','個資','爬','來源證明','閘門','人力網站','第一則','第一個風險','資料來源'],
- E2:['E2','公平','歧視','偏誤','偏見','中高齡','性別','就業服務法','申訴','求職者','畢業年份','篩選條件','推薦率','第二則','第二個風險'],
- I3:['I3','人才','離職','核心人員','工程師','跳槽','營業秘密','文件化','代理人','競業','員工','第三則','第三個風險','挖角']};
+const CUE={E1:['E1','履歷','訓練資料','個資','爬','來源證明','授權','同意書','丟進去','網路上','抓來','閘門','人力網站','第一則','第一個風險','資料來源'],
+ E2:['E2','公平','歧視','偏誤','偏見','中高齡','刷掉','淘汰','年輕','年紀','幾歲','不公平','錄取','應徵','性別','就業服務法','申訴','求職者','畢業年份','篩選條件','推薦率','第二則','第二個風險'],
+ I3:['I3','人才','離職','核心人員','對手','辭職','走人','機密','隨身碟','帶走','跳槽','營業秘密','文件化','代理人','競業','員工','第三則','第三個風險','挖角']};
 function risk(qs,P){const t=' '+qs.join(' ')+' ';const o={E1:0,E2:0,I3:0};for(const r in CUE)for(const c of CUE[r]){if(t.includes(' '+syl(c,P.PY).join(' ')+' '))o[r]+=/1|2|3|則|風險/.test(c)?2:1}return o}
 function match(q,P,n){n=n||3;const raw=String(q||'').replace(STOP,' ');const s=syl(raw,P.PY);if(s.filter(x=>x!=='|').length<3)return[];
  const tail=grams(s.slice(-45)),G=grams(s),N=P.B.length;const idf=g=>{const d=P.df.get(g);return d?Math.log(1+N/d):0};
