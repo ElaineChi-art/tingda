@@ -22,19 +22,75 @@ img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#loc
 <div id="lock"><h2>輸入密碼</h2><input id="pw" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
 <div id="app" class="hide"><header><button data-t="qa" class="on">聽問題</button><button data-t="sc">我的講稿</button><button data-t="ask">我要問的</button></header>
 <main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><textarea id="in" rows="2" enterkeyhint="done" class="hide" placeholder="按鍵盤上的麥克風，讓它聽"></textarea><div id="msg"></div><div id="out"></div>
-<div id="all"></div><button class="mini" id="dg">第 6 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
+<div id="all"></div><button class="mini" id="dg">第 7 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
 <div id="bar"><button id="go">開始聽</button><button id="kb">沒反應？改用鍵盤麥克風</button></div></div>
-<script src="match.js"></script><script src="sr.js"></script><script>
+<script>(function(root){
+const DG={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
+const STOP=/(謝謝|感謝)(同學|您|你|老師)?的?(報告|分享|說明)?|各位|老師好|同學好|我想(要)?(請)?(問|教)(一下|說)?|想請問(一下)?|請問(一下)?|請教(一下)?|不好意思|那個|就是說|然後|我的問題是|這樣子?|的話|嗯|呃|欸|你好|您好/g;
+function syl(t,PY){t=String(t).toUpperCase().replace(/兩/g,'二').replace(/您/g,'你').replace(/台/g,'臺');
+ const o=[];for(const c of t){if(DG[c])o.push(PY[DG[c]]);else if(/[A-Z]/.test(c))o.push(c.toLowerCase());else if(PY[c])o.push(fuzz(PY[c]));else if(o.length&&o[o.length-1]!=='|')o.push('|')}return o}
+// 台灣口音常混的音
+function fuzz(p){return p.replace(/^zh/,'z').replace(/^ch/,'c').replace(/^sh/,'s').replace(/ng$/,'n')}
+function grams(s){const g=new Set();for(let i=0;i<s.length-1;i++){if(s[i]==='|'||s[i+1]==='|')continue;g.add(s[i]+' '+s[i+1]);if(i<s.length-2&&s[i+2]!=='|')g.add(s[i]+' '+s[i+1]+' '+s[i+2])}return g}
+function build(B,PY){const P={PY,B,df:new Map(),ki:new Map()};
+ P.v=B.map(x=>[x.t,...x.q].map(q=>grams(syl(q.replace(STOP,' '),PY))));
+ P.d=B.map((x,i)=>{const s=new Set();P.v[i].forEach(v=>v.forEach(g=>s.add(g)));x.k.forEach(k=>grams(syl(k,PY)).forEach(g=>s.add(g)));return s});
+ P.a=B.map(x=>grams(syl(x.a.join(' ')+x.h,PY)));
+ P.d.forEach(s=>s.forEach(g=>P.df.set(g,(P.df.get(g)||0)+1)));
+ P.k=B.map(x=>x.k.map(k=>syl(k,PY).join(' ')));
+ P.k.forEach(l=>new Set(l).forEach(k=>P.ki.set(k,(P.ki.get(k)||0)+1)));return P}
+const CUE={E1:['E1','履歷','訓練資料','個資','爬','來源證明','授權','同意書','丟進去','網路上','抓來','閘門','人力網站','第一則','第一個風險','資料來源'],
+ E2:['E2','公平','歧視','偏誤','偏見','中高齡','刷掉','淘汰','年輕','年紀','幾歲','不公平','錄取','應徵','性別','就業服務法','申訴','求職者','畢業年份','篩選條件','推薦率','第二則','第二個風險'],
+ I3:['I3','人才','離職','核心人員','對手','辭職','走人','機密','隨身碟','帶走','跳槽','營業秘密','文件化','代理人','競業','員工','第三則','第三個風險','挖角']};
+function risk(qs,P){const t=' '+qs.join(' ')+' ';const o={E1:0,E2:0,I3:0};for(const r in CUE)for(const c of CUE[r]){if(t.includes(' '+syl(c,P.PY).join(' ')+' '))o[r]+=/1|2|3|則|風險/.test(c)?2:1}return o}
+function match(q,P,n){n=n||3;const raw=String(q||'').replace(STOP,' ');const s=syl(raw,P.PY);if(s.filter(x=>x!=='|').length<3)return[];
+ const tail=grams(s.slice(-45)),G=grams(s),N=P.B.length;const idf=g=>{const d=P.df.get(g);return d?Math.log(1+N/d):0};
+ const w=new Map();let tot=0;G.forEach(g=>{const x=idf(g)*(tail.has(g)?1.4:1);if(x){w.set(g,x);tot+=x}});
+ const rk=risk(s,P),sum=rk.E1+rk.E2+rk.I3||1;const t=' '+s.join(' ')+' ';
+ return P.B.map((x,i)=>{let c=0,an=0;w.forEach((v,g)=>{if(P.d[i].has(g))c+=v;else if(P.a[i].has(g))an+=v});
+  let best=0;for(const v of P.v[i]){let h=0,m=0;v.forEach(g=>{const z=idf(g);m+=z;if(G.has(g))h+=z});const z=h/(Math.sqrt(m)*Math.sqrt(m+6));if(z>best)best=z}
+  let k=0;const hit=P.k[i].filter(z=>z&&t.includes(' '+z+' '));hit.filter((z,j)=>!hit.some((y,l)=>l!==j&&y!==z&&y.includes(z))&&hit.indexOf(z)===j).forEach(z=>{k+=Math.log(1+N/P.ki.get(z))*Math.min(2,z.split(' ').length/2)});
+  let sc=2.2*c/(tot||1)+.35*an/(tot||1)+1.6*best+.14*Math.min(k,12);
+  if(x.r!=='all')sc*=.75+.5*(rk[x.r]/sum); 
+  return{i,id:x.id,s:sc}}).sort((a,b)=>b.s-a.s).slice(0,n)}
+// 沒把握時：這題屬於哪一則
+function topic(q,P){const o=risk(syl(String(q).replace(STOP,' '),P.PY),P);const a=Object.entries(o).sort((x,y)=>y[1]-x[1]);return a[0][1]>a[1][1]?a[0][0]:'all'}
+const api={build,match,syl,topic};if(typeof module!=='undefined')module.exports=api;else root.M=api})(typeof window!=='undefined'?window:globalThis);
+</script><script>// 連續聽寫：停頓、分段、斷線都接得起來
+(function(root){
+root.Listener=function(onText,onErr){const SR=root.SpeechRecognition||root.webkitSpeechRecognition;if(!SR)return null;
+ let r=null,on=false,done='',cur='',tEv=0,tm=null,live=false,ever=false,busy=false,gen=0;const log=[];const L=m=>{log.push((performance.now()/1000).toFixed(1)+' '+m);if(log.length>80)log.shift();root.onSR&&root.onSR(m)};
+ const text=()=>done+cur;const commit=()=>{done+=cur;cur=''};
+ // iPhone 不能「關掉馬上再開」：一定等舊的結束
+ function again(){const g=++gen,old=r;let went=false;const go=()=>{if(went||g!==gen||!on)return;went=true;setTimeout(()=>{if(on&&g===gen)spawn()},250)};
+  if(!old||!busy){go();return}old.onresult=old.onerror=old.onstart=null;old.onend=()=>{busy=false;go()};try{old.stop()}catch(_){}setTimeout(go,1500)}
+ function again0(){if(busy)again();else spawn()}
+ function spawn(){const g=++gen;
+  r=new SR();r.lang='zh-TW';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;live=false;busy=true;tEv=Date.now();
+  r.onstart=()=>{if(g===gen){live=ever=true;tEv=Date.now();L('start')}};
+  r.onresult=e=>{if(g!==gen)return;tEv=Date.now();let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;
+   // 同一段裡被系統清空重來：先把舊的存起來
+   if(cur.length>3&&s.length<cur.length*.6&&!cur.startsWith(s.slice(0,2)))commit();
+   if(s)cur=s;L('result '+e.results.length+(e.results[e.results.length-1].isFinal?'F ':' ')+s.slice(-14));onText(text())};
+  r.onerror=e=>{if(g!==gen)return;L('error '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){if(!text()){on=false;clearInterval(tm)}onErr(e.error)}};
+  r.onend=()=>{busy=false;if(g!==gen)return;L('end');live=false;commit();if(on)again()};
+  try{r.start()}catch(x){L('throw '+x.name);busy=false;setTimeout(()=>{if(on&&g===gen)spawn()},600)}}
+ return{log,start(){done=cur='';on=true;log.length=0;L('GO');again0();clearInterval(tm);tm=setInterval(()=>{if(!on)return;const q=Date.now()-tEv;
+   // 太久沒動靜：可能卡住，換一個新的繼續聽
+   if((live&&q>9000)||(!live&&ever&&q>4000)){L('revive');commit();tEv=Date.now();again()}},400)},
+  stop(){on=false;clearInterval(tm);L('STOP');const t=text();try{r.stop()}catch(_){}return t},get text(){return text()}}};
+})(window);
+</script><script>
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let D,P,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dec(pw){const j=await(await fetch('d.json')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+async function dec(pw){const j=await(await fetch('d.json?v=1797440600672')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.s),iterations:j.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.i)},k,b64(j.d))))}
-async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
+async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797440600672')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
 $('un').onclick=()=>{$('pe').textContent='開啟中…';open_($('pw').value.trim().toLowerCase()).catch(e=>$('pe').textContent=e.name==='OperationError'?'密碼不對，再試一次':'載入失敗，請檢查網路')};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('un').click()};
-if(localStorage.getItem('tp'))open_(localStorage.getItem('tp')).catch(()=>{});
+(async()=>{const p=localStorage.getItem('tp');if(!p)return;for(let i=0;i<6;i++){$('pe').textContent=i?'載入失敗，自動重試第 '+i+' 次…':'開啟中…';try{await open_(p);return}catch(e){console.log(e);$('pw').value=p;if(i===5)$('pe').textContent='打不開（'+e.name+'）。請按「打開」再試，或檢查網路。';await new Promise(r=>setTimeout(r,700))}}})();
 function init(){const R={E1:['第一則：資料','#0f7c86'],E2:['第二則：公平','#b34e07'],I3:['第三則：人才','#6a3fb0'],all:['共通的問題','#333'],open:['開場','#333'],end:['結尾','#333']};
  let h='<button class="mini" id="cp">複製剛剛聽到的問題（老師要求要記下來）</button>';for(const r of['E1','E2','I3','all']){h+='<span class="sec">'+R[r][0]+'</span>';D.B.forEach((b,i)=>{if(b.r===r)h+='<button class="c" data-i="'+i+'">'+E(b.t)+'</button>'})}$('all').innerHTML=h;
  $('cp').onclick=()=>{const l=JSON.parse(localStorage.getItem('log')||'[]');navigator.clipboard.writeText(l.join('\n\n')).then(()=>$('cp').textContent=l.length?'已複製':'還沒有聽過問題')};
@@ -62,5 +118,5 @@ function kdone(){const v=$('in').value.trim();if(v){base='';cur=v;save.n=-1;late
 $('in').onblur=kdone;$('in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('in').blur()}};
 $('kb').onclick=()=>{if(on){on=false;Li&&Li.stop();ui()}msg('');$('hear').classList.add('hide');$('in').classList.remove('hide');$('in').value='';$('out').innerHTML='<div class="warn">1. 按鍵盤右下角的麥克風<br>2. 讓同學講<br>3. 按鍵盤的「完成」，答案就在這裡</div>';scrollTo(0,0);$('in').focus()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wl)navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.();
 </script></body></html>
