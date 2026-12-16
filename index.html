@@ -3,26 +3,26 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,"PingFang TC",sans-serif;background:#f4f2ec;color:#1c1b19;padding-bottom:calc(210px + env(safe-area-inset-bottom));font-size:19px;line-height:1.6}
 header{position:sticky;top:0;background:#f4f2ec;z-index:3;display:flex;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-header button{flex:1;border:0;border-radius:10px;min-height:44px;font:600 16px inherit;font-family:inherit;background:#e5e1d6;color:#4a473f}header button.on{background:#1c1b19;color:#fff}
+header button{flex:1;border:0;border-radius:10px;min-height:44px;font-weight:600;font-size:16px;font-family:inherit;background:#e5e1d6;color:#4a473f}header button.on{background:#1c1b19;color:#fff}
 main{padding:4px 14px}.hide{display:none!important}
 #hear{background:#fff;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.5;color:#57534a;min-height:44px;max-height:104px;overflow:auto}
 .open{margin:12px 0 4px;font-size:21px;line-height:1.55;color:#8a3b00;font-weight:600}
 .h{font-size:24px;font-weight:700;line-height:1.4;margin:10px 0 8px;border-left:6px solid #c8590a;padding-left:12px}
 .a p{font-size:23px;line-height:1.6;margin-bottom:12px}
 .alt{margin-top:18px}.alt small,.sec{display:block;font-size:15px;color:#6b675d;margin:16px 0 6px;font-weight:600}
-.c{display:block;width:100%;text-align:left;border:1px solid #d5d0c3;background:#fff;border-radius:12px;padding:11px 14px;margin-bottom:8px;font:500 18px/1.4 inherit;font-family:inherit;color:#1c1b19;min-height:48px}
+.c{display:block;width:100%;text-align:left;border:1px solid #d5d0c3;background:#fff;border-radius:12px;padding:11px 14px;margin-bottom:8px;font-weight:500;font-size:18px;line-height:1.4;font-family:inherit;color:#1c1b19;min-height:48px}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#f4f2ecf2;padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:4}
-#go{width:100%;border:0;border-radius:18px;min-height:74px;font:700 27px inherit;font-family:inherit;background:#0b6b5d;color:#fff}#kb{width:100%;border:2px solid #0b6b5d;background:#fff;color:#0b6b5d;border-radius:14px;min-height:50px;margin-top:8px;font:600 18px inherit;font-family:inherit}#go.rec{background:#c41e1e}
-#in{width:100%;font:18px inherit;font-family:inherit;padding:10px 14px;border:1px solid #cfcabc;border-radius:12px;background:#fff;margin:8px 0}
+#go{width:100%;border:0;border-radius:18px;min-height:74px;font-weight:700;font-size:27px;font-family:inherit;background:#0b6b5d;color:#fff}#kb{width:100%;border:2px solid #0b6b5d;background:#fff;color:#0b6b5d;border-radius:14px;min-height:50px;margin-top:8px;font-weight:600;font-size:18px;font-family:inherit}#go.rec{background:#c41e1e}
+#in{width:100%;font-size:18px;font-family:inherit;padding:10px 14px;border:1px solid #cfcabc;border-radius:12px;background:#fff;margin:8px 0}
 .warn{background:#fff3d6;border-radius:12px;padding:10px 14px;font-size:17px;margin:10px 0}
 .s{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px;border-left:6px solid var(--c,#333)}.s small{color:var(--c,#333);font-weight:600;font-size:15px}.s p{font-size:22px;line-height:1.6}
-img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#lock input{width:100%;font-size:24px;text-align:center;padding:14px;border-radius:14px;border:1px solid #bbb;margin:16px 0}#lock button{width:100%;min-height:56px;border:0;border-radius:14px;background:#0b6b5d;color:#fff;font:700 20px inherit}
-.mini{border:0;background:none;color:#0b6b5d;font:600 16px inherit;font-family:inherit;padding:10px 0;min-height:44px}
+img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#lock input{width:100%;font-size:24px;text-align:center;padding:14px;border-radius:14px;border:1px solid #bbb;margin:16px 0}#lock button{width:100%;min-height:56px;border:0;border-radius:14px;background:#0b6b5d;color:#fff;font-weight:700;font-size:20px}
+.mini{border:0;background:none;color:#0b6b5d;font-weight:600;font-size:16px;font-family:inherit;padding:10px 0;min-height:44px}
 </style></head><body>
 <div id="lock"><h2>輸入密碼</h2><input id="pw" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
 <div id="app" class="hide"><header><button data-t="qa" class="on">聽問題</button><button data-t="sc">我的講稿</button><button data-t="ask">我要問的</button></header>
 <main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><textarea id="in" rows="2" enterkeyhint="done" class="hide" placeholder="按鍵盤上的麥克風，讓它聽"></textarea><div id="msg"></div><div id="out"></div>
-<div id="all"></div><button class="mini" id="dg">第 4 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
+<div id="all"></div><button class="mini" id="dg">第 5 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
 <div id="bar"><button id="go">開始聽</button><button id="kb">沒反應？改用鍵盤麥克風</button></div></div>
 <script src="match.js"></script><script src="sr.js"></script><script>
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
