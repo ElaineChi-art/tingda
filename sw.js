@@ -1,4 +1,4 @@
-const C='v1797440600672',F=['./','d.json?v=1797440600672','py.json?v=1797440600672','m.json','i.png'];
+const C='v1797440937279',F=['./','d.json?v=1797440937279','py.json?v=1797440937279','m.json','i.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
