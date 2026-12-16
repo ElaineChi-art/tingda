@@ -22,11 +22,11 @@ img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#loc
 <div id="lock"><h2>輸入密碼</h2><input id="pw" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
 <div id="app" class="hide"><header><button data-t="qa" class="on">聽問題</button><button data-t="sc">我的講稿</button><button data-t="ask">我要問的</button></header>
 <main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><div id="msg"></div><div id="out"></div>
-<input id="in" placeholder="聽不清楚？在這裡打幾個字也可以" enterkeyhint="search"><div id="all"></div></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
+<input id="in" placeholder="備用：點這裡，按鍵盤的麥克風講" enterkeyhint="search"><div id="all"></div><button class="mini" id="dg">聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
 <div id="bar"><button id="go">開始聽</button></div></div>
-<script src="match.js"></script><script>
+<script src="match.js"></script><script src="sr.js"></script><script>
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-let D,P,rec=null,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
+let D,P,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dec(pw){const j=await(await fetch('d.json')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.s),iterations:j.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -43,22 +43,20 @@ function init(){const R={E1:['第一則：資料','#0f7c86'],E2:['第二則：�
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.t){document.querySelectorAll('header button').forEach(x=>x.classList.toggle('on',x===b));['qa','sc','ask'].forEach(s=>$(s).classList.toggle('hide',s!==b.dataset.t));$('bar').classList.toggle('hide',b.dataset.t!=='qa');scrollTo(0,0)}
  if(b.dataset.i!==undefined){locked=true;show(+b.dataset.i);scrollTo(0,0)}});
+$('dg').onclick=()=>$('dl').textContent=Li?Li.log.join('\n')||'還沒有紀錄':'不支援';
 let last=[];
 function show(i,unsure){const b=i<0?{...D.FB[M.topic($('in').value||base+cur,P)],t:''}:D.B[i];if(unsure){$('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題……」</div><div class="h">先照這段講</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>如果下面有更像的，點一下換答案</small>'+last.slice(0,4).map(x=>'<button class="c" style="border-color:#c8590a" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+'</div>';return}
  $('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題'+(b.t&&!unsure?'，您想問的是，'+E(b.t)+'，對嗎？」':'……」')+'</div>'+(unsure?'<div class="warn">這題我不太確定，先看下面有沒有更像的。</div>':'')+'<div class="h">'+E(b.h)+'</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>不是這題？點下面</small>'+last.filter(x=>x.i!==i).map(x=>'<button class="c" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+(i>=0?'<button class="c" data-i="-1">都不是：用萬用答法</button>':'')+'</div>'}
 function answer(q){last=M.match(q,P,5);if(!last.length){$('out').innerHTML='<div class="warn">沒有聽到問題。可以再按一次，或在下面打幾個字。</div>';return}const un=last[0].s<D.TH||last[0].s-last[1].s<D.MG;show(un?-1:last[0].i,un)}
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function msg(m){$('msg').innerHTML=m?'<div class="warn">'+m+'</div>':''}
-function startRec(){const r=new SR();rec=r;r.lang='zh-TW';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;let fin='';
- r.onresult=e=>{if(rec!==r&&Date.now()>late)return;let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;cur=s;$('hear').textContent=base+cur;$('hear').scrollTop=1e5;
-  if(!on&&!locked&&Date.now()<late){const n=M.match(base+cur,P,5);if(n.length&&(!last.length||n[0].i!==last[0].i))answer(base+cur);save()}};
- r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=false;ui();msg('麥克風或聽寫沒有開。請到 設定 → 一般 → 鍵盤 → 打開「啟用聽寫」，再回來允許麥克風。現在可以先點下面的框，用鍵盤上的麥克風講。')}else if(e.error==='network')msg('網路不穩，聽寫可能中斷。也可以直接打幾個字。')};
- r.onend=()=>{if(on&&rec===r){base+=cur;cur='';setTimeout(()=>{if(on)try{startRec()}catch(_){}} ,120)}};r.start()}
+const Li=Listener(t=>{base='';cur=t;$('hear').textContent=t||'正在聽…';$('hear').scrollTop=1e5;
+  if(!on&&!locked&&Date.now()<late){const n=M.match(t,P,5);if(n.length&&(!last.length||n[0].i!==last[0].i))answer(t);save()}},
+ e=>{if(e==='not-allowed'||e==='service-not-allowed'){if(!cur){on=false;ui()}msg('麥克風或聽寫沒有開。請到 設定 → 一般 → 鍵盤 → 打開「啟用聽寫」，再回來允許麥克風。現在可以先點下面的框，用鍵盤上的麥克風講。')}else if(e==='network')msg('網路不穩，聽寫可能中斷。可以點下面的框，用鍵盤上的麥克風。')});
 function save(){const l=JSON.parse(localStorage.getItem('log')||'[]');const q=(base+cur).trim();if(!q)return;if(l.length&&late>Date.now()&&save.n===l.length)l.pop();l.push(q);save.n=l.length;localStorage.setItem('log',JSON.stringify(l.slice(-20)))}
 function ui(){$('go').textContent=on?'結束，給我答案':'開始聽';$('go').classList.toggle('rec',on)}
-$('go').onclick=async()=>{if(!on){msg('');if(!SR){msg('這個瀏覽器不能聽寫，請用 Safari 開。');return}on=true;locked=false;base=cur='';last=[];save.n=-1;late=0;$('out').innerHTML='';$('in').value='';$('hear').textContent='正在聽…';ui();scrollTo(0,0);try{startRec()}catch(e){on=false;ui();msg('啟動失敗，再按一次。')}
+$('go').onclick=async()=>{if(!on){msg('');if(!Li){msg('這個瀏覽器不能聽寫，請用 Safari 開。');return}on=true;locked=false;base=cur='';last=[];save.n=-1;late=0;$('out').innerHTML='';$('in').value='';$('hear').textContent='正在聽…';ui();scrollTo(0,0);Li.start();
   try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
- else{on=false;late=Date.now()+900;ui();try{rec.stop()}catch(_){}answer(base+cur);save();scrollTo(0,0)}};
+ else{on=false;late=Date.now()+900;ui();cur=Li.stop()||cur;answer(cur);save();scrollTo(0,0)}};
 $('in').oninput=()=>{const v=$('in').value;if(v.trim().length>1){locked=true;answer(v)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wl)navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
