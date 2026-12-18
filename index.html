@@ -24,10 +24,13 @@ img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#loc
 <main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><textarea id="in" rows="2" enterkeyhint="done" class="hide" placeholder="按鍵盤上的麥克風，讓它聽"></textarea><div id="msg"></div><div id="out"></div>
 <div id="all"></div><button class="mini" id="dg">第 8 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
 <div id="bar"><button id="go">開始聽</button><button id="kb">沒反應？改用鍵盤麥克風</button></div></div>
-<script>(function(root){
+<script>function NZ(t){t=String(t).toUpperCase().replace(/[\s　]+(?=[0-9一二三ERI])/g,'');
+t=t.replace(/(?:依|衣|伊|醫|億|意|一|亦|易)(?=[一二1-2]\s*(?:R|而|兒|二)?)/g,'E').replace(/(?:愛|艾|哀|唉)(?=[三3])/g,'I');
+t=t.replace(/E一/g,'E1').replace(/E二/g,'E2').replace(/I三/g,'I3').replace(/(E[12]|I3)(?:而|兒)/g,'$1R').replace(/R一/g,'R1').replace(/R二/g,'R2');return t}
+(function(root){
 const DG={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
 const STOP=/(謝謝|感謝)(同學|您|你|老師)?的?(報告|分享|說明)?|各位|老師好|同學好|我想(要)?(請)?(問|教)(一下|說)?|想請問(一下)?|請問(一下)?|請教(一下)?|不好意思|那個|就是說|然後|我的問題是|這樣子?|的話|嗯|呃|欸|你好|您好/g;
-function syl(t,PY){t=String(t).toUpperCase().replace(/兩/g,'二').replace(/您/g,'你').replace(/台/g,'臺');
+function syl(t,PY){t=NZ(t);t=String(t).toUpperCase().replace(/兩/g,'二').replace(/您/g,'你').replace(/台/g,'臺');
  const o=[];for(const c of t){if(DG[c])o.push(PY[DG[c]]);else if(/[A-Z]/.test(c))o.push(c.toLowerCase());else if(PY[c])o.push(fuzz(PY[c]));else if(o.length&&o[o.length-1]!=='|')o.push('|')}return o}
 // 台灣口音常混的音
 function fuzz(p){return p.replace(/^zh/,'z').replace(/^ch/,'c').replace(/^sh/,'s').replace(/ng$/,'n')}
@@ -84,10 +87,10 @@ root.Listener=function(onText,onErr){const SR=root.SpeechRecognition||root.webki
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let D,P,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dec(pw){const j=await(await fetch('d.json?v=1797590252148')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+async function dec(pw){const j=await(await fetch('d.json?v=1797592159035')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.s),iterations:j.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.i)},k,b64(j.d))))}
-async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797590252148')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
+async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797592159035')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
 $('un').onclick=()=>{$('pe').textContent='開啟中…';open_($('pw').value.trim().toLowerCase()).catch(e=>$('pe').textContent=e.name==='OperationError'?'密碼不對，再試一次':'載入失敗，請檢查網路')};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('un').click()};
 (async()=>{const p=localStorage.getItem('tp');if(!p)return;for(let i=0;i<6;i++){$('pe').textContent=i?'載入失敗，自動重試第 '+i+' 次…':'開啟中…';try{await open_(p);return}catch(e){console.log(e);$('pw').value=p;if(i===5)$('pe').textContent='打不開（'+e.name+'）。請按「打開」再試，或檢查網路。';await new Promise(r=>setTimeout(r,700))}}})();

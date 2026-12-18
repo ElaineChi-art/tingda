@@ -1,7 +1,10 @@
+function NZ(t){t=String(t).toUpperCase().replace(/[\s　]+(?=[0-9一二三ERI])/g,'');
+t=t.replace(/(?:依|衣|伊|醫|億|意|一|亦|易)(?=[一二1-2]\s*(?:R|而|兒|二)?)/g,'E').replace(/(?:愛|艾|哀|唉)(?=[三3])/g,'I');
+t=t.replace(/E一/g,'E1').replace(/E二/g,'E2').replace(/I三/g,'I3').replace(/(E[12]|I3)(?:而|兒)/g,'$1R').replace(/R一/g,'R1').replace(/R二/g,'R2');return t}
 (function(root){
 const DG={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
 const STOP=/(謝謝|感謝)(同學|您|你|老師)?的?(報告|分享|說明)?|各位|老師好|同學好|我想(要)?(請)?(問|教)(一下|說)?|想請問(一下)?|請問(一下)?|請教(一下)?|不好意思|那個|就是說|然後|我的問題是|這樣子?|的話|嗯|呃|欸|你好|您好/g;
-function syl(t,PY){t=String(t).toUpperCase().replace(/兩/g,'二').replace(/您/g,'你').replace(/台/g,'臺');
+function syl(t,PY){t=NZ(t);t=String(t).toUpperCase().replace(/兩/g,'二').replace(/您/g,'你').replace(/台/g,'臺');
  const o=[];for(const c of t){if(DG[c])o.push(PY[DG[c]]);else if(/[A-Z]/.test(c))o.push(c.toLowerCase());else if(PY[c])o.push(fuzz(PY[c]));else if(o.length&&o[o.length-1]!=='|')o.push('|')}return o}
 // 台灣口音常混的音
 function fuzz(p){return p.replace(/^zh/,'z').replace(/^ch/,'c').replace(/^sh/,'s').replace(/ng$/,'n')}
