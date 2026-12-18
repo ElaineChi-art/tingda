@@ -87,10 +87,10 @@ root.Listener=function(onText,onErr){const SR=root.SpeechRecognition||root.webki
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let D,P,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dec(pw){const j=await(await fetch('d.json?v=1797592159035')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+async function dec(pw){const j=await(await fetch('d.json?v=1797593104854')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.s),iterations:j.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.i)},k,b64(j.d))))}
-async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797592159035')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
+async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797593104854')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
 $('un').onclick=()=>{$('pe').textContent='開啟中…';open_($('pw').value.trim().toLowerCase()).catch(e=>$('pe').textContent=e.name==='OperationError'?'密碼不對，再試一次':'載入失敗，請檢查網路')};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('un').click()};
 (async()=>{const p=localStorage.getItem('tp');if(!p)return;for(let i=0;i<6;i++){$('pe').textContent=i?'載入失敗，自動重試第 '+i+' 次…':'開啟中…';try{await open_(p);return}catch(e){console.log(e);$('pw').value=p;if(i===5)$('pe').textContent='打不開（'+e.name+'）。請按「打開」再試，或檢查網路。';await new Promise(r=>setTimeout(r,700))}}})();
@@ -106,7 +106,9 @@ $('dg').onclick=()=>$('dl').textContent=Li?Li.log.join('\n')||'還沒有紀錄':
 let last=[],nt=0;
 function show(i,unsure){const b=i<0?{...D.FB[M.topic($('in').value||base+cur,P)],t:''}:D.B[i];if(unsure){$('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題……」</div><div class="h">先照這段講</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div><div class="alt"><small>如果下面有更像的，點一下換答案</small>'+last.slice(0,4).map(x=>'<button class="c" style="border-color:#c8590a" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+'</div>';return}
  $('out').innerHTML='<div class="open">「謝謝同學，關於同學的問題'+(b.t&&!unsure?'，您想問的是，'+E(b.t)+'，對嗎？」':'……」')+'</div>'+(unsure?'<div class="warn">這題我不太確定，先看下面有沒有更像的。</div>':'')+'<div class="h">'+E(b.h)+'</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'<p style="color:#0b6b5d;font-weight:600">他有給建議，最後加這句：「謝謝同學的建議，我會放進期末報告一起修正。」</p></div><div class="alt"><small>他還問了別的，或不是這題？點下面</small>'+last.filter(x=>x.i!==i).map(x=>'<button class="c" data-i="'+x.i+'">'+E(D.B[x.i].t)+'</button>').join('')+(i>=0?'<button class="c" data-i="-1">都不是：用萬用答法</button>':'')+'</div>'}
-function answer(q){last=M.match(q,P,5);if(!last.length){$('out').innerHTML='<div class="warn">沒有聽到問題。可以再按一次，或在下面打幾個字。</div>';return}const un=last[0].s<D.TH||last[0].s-last[1].s<D.MG;show(un?-1:last[0].i,un)}
+function answer(q){last=M.match(q,P,5);if(!last.length){$('out').innerHTML='<div class="warn">沒有聽到問題。可以再按一次，或在下面打幾個字。</div>';return}const un=last[0].s<D.TH||last[0].s-last[1].s<D.MG;show(un?-1:last[0].i,un);try{two(q)}catch(e){}}
+function parts(q){return String(q).split(/[？?！!]|第二個問題|第二個|第二點|第二|另外|還有一個|還有就是|再來|另一個問題|然後我想問|然後想請問|再請問|再問/).map(x=>x.trim()).filter(x=>x.length>=8)}
+function two(q){const ps=parts(q);if(ps.length<2)return;const seen=new Set([last[0].i]);let h='';let n=1;for(const p of ps){const r=M.match(p,P,3);if(!r.length||r[0].s<1.2||seen.has(r[0].i))continue;seen.add(r[0].i);n++;const b=D.B[r[0].i];h+='<div style="margin-top:18px;border-top:3px dashed #c8590a;padding-top:10px"><div class="open">「另外，同學的第'+(n===2?'二':'三')+'個問題，'+E(b.t)+'……」</div><div class="h">'+E(b.h)+'</div><div class="a">'+b.a.map(x=>'<p>'+E(x)+'</p>').join('')+'</div></div>';if(n>=3)break}if(h)$('out').insertAdjacentHTML('beforeend','<div style="background:#fff4e5;padding:6px 8px;margin-top:14px;font-weight:700">👇 他問了不只一題，下面是第二題的答案</div>'+h)}
 function msg(m){$('msg').innerHTML=m?'<div class="warn">'+m+'</div>':''}
 const Li=Listener(t=>{base='';cur=t;$('hear').textContent=t||'正在聽…';if(t)msg('');$('hear').scrollTop=1e5;
   if(!on&&!locked&&Date.now()<late){const n=M.match(t,P,5);if(n.length&&(!last.length||n[0].i!==last[0].i))answer(t);save()}},
