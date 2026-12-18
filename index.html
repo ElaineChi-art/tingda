@@ -84,10 +84,10 @@ root.Listener=function(onText,onErr){const SR=root.SpeechRecognition||root.webki
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let D,P,on=false,base='',cur='',t0=0,locked=false,wl=null,late=0;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dec(pw){const j=await(await fetch('d.json?v=1797440937279')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+async function dec(pw){const j=await(await fetch('d.json?v=1797590252148')).json();const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.s),iterations:j.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.i)},k,b64(j.d))))}
-async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797440937279')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
+async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797590252148')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
 $('un').onclick=()=>{$('pe').textContent='開啟中…';open_($('pw').value.trim().toLowerCase()).catch(e=>$('pe').textContent=e.name==='OperationError'?'密碼不對，再試一次':'載入失敗，請檢查網路')};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('un').click()};
 (async()=>{const p=localStorage.getItem('tp');if(!p)return;for(let i=0;i<6;i++){$('pe').textContent=i?'載入失敗，自動重試第 '+i+' 次…':'開啟中…';try{await open_(p);return}catch(e){console.log(e);$('pw').value=p;if(i===5)$('pe').textContent='打不開（'+e.name+'）。請按「打開」再試，或檢查網路。';await new Promise(r=>setTimeout(r,700))}}})();
