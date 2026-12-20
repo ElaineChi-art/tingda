@@ -19,7 +19,7 @@ main{padding:4px 14px}.hide{display:none!important}
 img{width:100%;border-radius:10px}#lock{padding:22vh 24px;text-align:center}#lock input{width:100%;font-size:24px;text-align:center;padding:14px;border-radius:14px;border:1px solid #bbb;margin:16px 0}#lock button{width:100%;min-height:56px;border:0;border-radius:14px;background:#0b6b5d;color:#fff;font-weight:700;font-size:20px}
 .mini{border:0;background:none;color:#0b6b5d;font-weight:600;font-size:16px;font-family:inherit;padding:10px 0;min-height:44px}
 </style></head><body>
-<div id="lock"><h2>輸入密碼</h2><input id="pw" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
+<div id="lock"><h2>聽答</h2><p style="font-size:16px;color:#57534a;margin-top:8px">口頭報告時，手機聽同學的提問，馬上整理出口語答案。這是私人工具，請輸入密碼打開。</p><input id="pw" aria-label="密碼" placeholder="密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button id="un">打開</button><p id="pe" style="color:#c41e1e;margin-top:12px"></p></div>
 <div id="app" class="hide"><header><button data-t="qa" class="on">聽問題</button><button data-t="sc">我的講稿</button><button data-t="ask">我要問的</button></header>
 <main><section id="qa"><div id="hear">同學開始問，就按下面「開始聽」。問完按「結束」，答案馬上出來。</div><textarea id="in" rows="2" enterkeyhint="done" class="hide" placeholder="按鍵盤上的麥克風，讓它聽"></textarea><div id="msg"></div><div id="out"></div>
 <div id="all"></div><button class="mini" id="dg">第 8 版．聽寫有問題？點這裡看紀錄，截圖給 Claude</button><pre id="dl" style="font-size:12px;white-space:pre-wrap"></pre></section><section id="sc" class="hide"></section><section id="ask" class="hide"></section></main>
@@ -91,9 +91,9 @@ async function dec(pw){const j=await(await fetch('d.json?v=1797593104854')).json
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.s),iterations:j.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.i)},k,b64(j.d))))}
 async function open_(pw){const x=await dec(pw);const py=await(await fetch('py.json?v=1797593104854')).json();D=x;P=M.build(D.B,py);localStorage.setItem('tp',pw);$('lock').classList.add('hide');$('app').classList.remove('hide');init()}
-$('un').onclick=()=>{$('pe').textContent='開啟中…';open_($('pw').value.trim().toLowerCase()).catch(e=>$('pe').textContent=e.name==='OperationError'?'密碼不對，再試一次':'載入失敗，請檢查網路')};
+$('un').onclick=()=>{$('pe').textContent='開啟中…';open_($('pw').value.trim().toLowerCase()).catch(e=>$('pe').textContent=e.name==='OperationError'?'密碼不對。密碼不分大小寫，請檢查有沒有打錯字再試一次。':'載入失敗，請確認有連上網路後再按一次「打開」。')};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('un').click()};
-(async()=>{const p=localStorage.getItem('tp');if(!p)return;for(let i=0;i<6;i++){$('pe').textContent=i?'載入失敗，自動重試第 '+i+' 次…':'開啟中…';try{await open_(p);return}catch(e){console.log(e);$('pw').value=p;if(i===5)$('pe').textContent='打不開（'+e.name+'）。請按「打開」再試，或檢查網路。';await new Promise(r=>setTimeout(r,700))}}})();
+(async()=>{const p=localStorage.getItem('tp');if(!p)return;for(let i=0;i<6;i++){$('pe').textContent=i?'載入失敗，自動重試第 '+i+' 次…':'開啟中…';try{await open_(p);return}catch(e){console.log(e);$('pw').value=p;if(i===5)$('pe').textContent=e.name==='OperationError'?'記住的密碼已經不對了（可能換過密碼），請重新輸入。':'打不開，可能是網路不穩。請確認有連上網路，再按「打開」。';await new Promise(r=>setTimeout(r,700))}}})();
 function init(){const R={E1:['第一則：資料','#0f7c86'],E2:['第二則：公平','#b34e07'],I3:['第三則：人才','#6a3fb0'],all:['共通的問題','#333'],open:['開場','#333'],end:['結尾','#333']};
  let h='<button class="mini" id="cp">複製剛剛聽到的問題（老師要求要記下來）</button>';for(const r of['E1','E2','I3','all']){h+='<span class="sec">'+R[r][0]+'</span>';D.B.forEach((b,i)=>{if(b.r===r)h+='<button class="c" data-i="'+i+'">'+E(b.t)+'</button>'})}$('all').innerHTML=h;
  $('cp').onclick=()=>{const l=JSON.parse(localStorage.getItem('log')||'[]');navigator.clipboard.writeText(l.join('\n\n')).then(()=>$('cp').textContent=l.length?'已複製':'還沒有聽過問題')};
